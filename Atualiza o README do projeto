@@ -23,6 +23,14 @@ Desenvolver um sistema de controle de acesso com permissões configuráveis por 
 - Bloquear ou reativar um cartão.
 - Excluir somente o cartão selecionado ou excluir o usuário e todos os cartões associados a ele.
 
+## Histórico
+
+Na aba **Histórico**, escolha **Usuários** para consultar os cadastros, inclusive os que nunca fizeram leitura. O filtro mostra usuários ativos (pelo menos um cartão ativo), bloqueados (nenhum cartão ativo) ou excluídos. A exclusão do usuário preserva o ID, o nome e as datas de cadastro e exclusão.
+
+Escolha **Leituras** para consultar data, hora, UID e identificação no momento da leitura. Cada aproximação recebida pelo software gera uma linha, inclusive durante o cadastro. Um cartão ainda desconhecido aparece como **Sem cadastro**. O registro indica que houve leitura, independentemente da permissão de acesso.
+
+As novas tabelas são criadas ao iniciar a aplicação. O histórico começa com os cadastros existentes e as leituras e exclusões registradas após a atualização.
+
 ## Organização do projeto
 
 ```text
@@ -66,13 +74,13 @@ Na janela, informe a porta serial do Arduino. O valor inicial é `COM11`; ajuste
 ## Fluxo básico
 
 1. Na aba **Perfis e áreas**, cadastre áreas. Use **Novo perfil** para criar ou selecione um perfil para modificar suas permissões; **Excluir perfil** remove o perfil selecionado.
-2. Na aba **Usuários e cartões**, cadastre o usuário e leia ou informe a UID do cartão.
+2. Na aba **Cartões**, cadastre o usuário e leia ou informe a UID do cartão.
 3. Selecione o cadastro para alterar o nome do usuário ou o perfil daquele cartão.
 4. Use **Excluir cartão** para remover apenas o cartão selecionado ou **Excluir usuário** para remover a pessoa e todos os cartões associados. As exclusões pedem confirmação.
 5. Na aba **Controle de acesso**, escolha a área e clique em **Ler cartão e verificar**.
 
 ## Estado do projeto
 
-Em desenvolvimento. O sistema já oferece gerenciamento de usuários, cartões, perfis e áreas pela interface gráfica. Histórico de acessos e outras melhorias podem ser desenvolvidos em etapas futuras.
+Em desenvolvimento. O sistema já oferece gerenciamento de usuários, cartões, perfis e áreas pela interface gráfica. A aba Histórico reúne as leituras do sensor e a situação dos cadastros.
 
 Projeto acadêmico do curso Técnico em Automação Industrial.
