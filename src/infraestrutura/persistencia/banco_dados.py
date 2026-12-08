@@ -42,15 +42,27 @@ def criar_tabelas():
                     )
 
         cursor.execute("""
-            CREATE TABLE IF NOT EXISTS usuarios (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                codigo_usuario TEXT NOT NULL UNIQUE,
-                nome TEXT NOT NULL,
-                data_cadastro TEXT NOT NULL
-                    DEFAULT (datetime('now', 'localtime'))
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo_usuario TEXT NOT NULL UNIQUE,
+    nome TEXT NOT NULL,
+    data_cadastro TEXT NOT NULL
+        DEFAULT (datetime('now', 'localtime')),
+    excluido_em TEXT
+)""")
 
+
+# Adiciona a coluna de exclusão lógica em bancos existentes.
+        cursor.execute("PRAGMA table_info(usuarios)")
+colunas_usuarios = [coluna[1] for coluna in cursor.fetchall()]
+if "excluido_em" not in colunas_usuarios:
+   
+        cursor.execute("""
+        ALTER TABLE usuarios
+        ADD COLUMN excluido_em TEXT
+    """)
+    
+        
         # O perfil fica diretamente no cartão: um cartão pode ter zero ou um perfil.
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS dispositivos_rfid (

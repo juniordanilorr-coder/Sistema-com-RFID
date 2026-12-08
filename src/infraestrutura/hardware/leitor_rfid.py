@@ -4,6 +4,8 @@ import time
 
 import serial
 
+from src.infraestrutura.persistencia import banco_dados
+
 
 class LeitorRFID:
     def __init__(self, porta="COM11", velocidade=9600, timeout=2):
@@ -26,6 +28,9 @@ class LeitorRFID:
                 ).strip()
                 if linha.startswith("UID:"):
                     uid = linha[4:].strip().upper()
+                    if not uid:
+                        continue
+                    banco_dados.registrar_leitura(uid)
                     print(f"\nUID identificada: {uid}")
                     return uid
             raise TimeoutError("Tempo esgotado aguardando a leitura do cartão.")
@@ -33,6 +38,7 @@ class LeitorRFID:
             conexao.write(b"P")
 
     def executar(self):
+        banco_dados.criar_tabelas()
         try:
             with serial.Serial(
                 self.porta, self.velocidade, timeout=self.timeout
@@ -45,7 +51,10 @@ class LeitorRFID:
                         "utf-8", errors="ignore"
                     ).strip()
                     if linha.startswith("UID:"):
-                        print(f"UID identificada: {linha[4:].strip().upper()}")
+                        uid = linha[4:].strip().upper()
+                        if uid:
+                            banco_dados.registrar_leitura(uid)
+                            print(f"UID identificada: {uid}")
         except serial.SerialException as erro:
             print(f"Erro de comunicação: {erro}")
             print("Verifique a porta COM e se ela está livre.")

@@ -10,7 +10,7 @@ import serial
 
 from src.aplicacao.servicos.autenticacao import ServicoAutenticacao
 from src.infraestrutura.hardware.leitor_rfid import LeitorRFID
-from src.infraestrutura.persistencia.banco_dados import RepositorioRFID
+from src.infraestrutura.persistencia.banco_dados import RepositorioRFID, historico_usuarios, historico_leituras
 
 
 AZUL = "#2563EB"
@@ -117,6 +117,44 @@ class InterfaceRFID(tk.Tk):
         self._montar_aba_acesso()
         self._montar_aba_cartoes()
         self._montar_aba_perfis()
+
+        self.aba_historico = ttk.Frame(self.abas, padding=12)
+        self.abas.add(self.aba_historico, text="Histórico")
+        self.consulta = ttk.Combobox(self.aba_historico, state="readonly",
+                                     values=("Usuários", "Leituras"))
+        self.consulta.current(0)
+        self.consulta.pack(anchor="w")
+        self.situacao = ttk.Combobox(self.aba_historico, state="readonly",
+                                     values=("Todos", "Ativo", "Bloqueado", "Excluído", "Sem cartão"))
+        self.situacao.current(0)
+        self.situacao.pack(anchor="w", pady=4)
+        barra = ttk.Scrollbar(self.aba_historico)
+        barra.pack(side="right", fill="y")
+        self.historico = ttk.Treeview(self.aba_historico, show="headings", yscrollcommand=barra.set)
+        self.historico.pack(fill="both", expand=True)
+        barra.configure(command=self.historico.yview)
+        self.consulta.bind("<<ComboboxSelected>>", self._mostrar_historico)
+        self.situacao.bind("<<ComboboxSelected>>", self._mostrar_historico)
+        self.abas.bind("<<NotebookTabChanged>>", self._mostrar_historico)
+
+    def _mostrar_historico(self, _evento=None):
+        if self.abas.select() != str(self.aba_historico):
+            return
+        if self.consulta.get() == "Usuários":
+            self.situacao.configure(state="readonly")
+            colunas = ("ID", "Nome", "Situação", "Cadastro", "Exclusão")
+            registros = historico_usuarios(self.situacao.get())
+        else:
+            self.situacao.configure(state="disabled")
+            colunas = ("Data e hora", "UID", "ID do usuário", "Nome na leitura")
+            registros = historico_leituras()
+        self.historico.delete(*self.historico.get_children())
+        self.historico.configure(columns=colunas)
+        for coluna in colunas:
+            self.historico.heading(coluna, text=coluna)
+            self.historico.column(coluna, width=125)
+        for registro in registros:
+            self.historico.insert("", "end", values=tuple("" if x is None else x for x in registro))
 
     def _montar_aba_acesso(self):
         ttk.Label(self.aba_acesso, text="Verificar permissão", style="Section.TLabel").pack(anchor="w")
@@ -717,6 +755,7 @@ class InterfaceRFID(tk.Tk):
         self._callback_leitura = None
         if callback:
             callback(uid, erro)
+            self._mostrar_historico()
 
     def _mostrar_erro_leitura(self, erro):
         mensagem = erro or "Não foi possível ler o cartão."
